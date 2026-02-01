@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rate Your Food Experience</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fdf6e3;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #fff8dc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 12px;
+        }
+        h2 { text-align: center; color: #d35400; }
+        p { text-align: center; font-size: 16px; color: #333; }
+        form { margin-top: 20px; }
+        label { font-weight: bold; display: block; margin-bottom: 6px; color: #555; }
+        input[type="text"], select, textarea {
+            width: 100%; padding: 10px; margin-bottom: 15px;
+            border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px;
+        }
+        button {
+            background-color: #d35400;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover { background-color: #e67e22; }
+        #thankyouMessage { text-align: center; font-weight: bold; margin-top: 15px; }
+        h3 { color: #d35400; margin-top: 30px; border-bottom: 2px solid #d35400; padding-bottom: 5px; }
+        #feedbackList { list-style-type: none; padding-left: 0; }
+        #feedbackList li {
+            background-color: #fff3e0;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-left: 4px solid #d35400;
+            border-radius: 6px;
+        }
+        .restaurant-name {
+            color: #d35400;
+            font-family: 'Arial', sans-serif;
+            font-size: 28px;
+            text-align: center;
+            margin: 0;
+        }
+        .restaurant-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Restaurant Name  -->
+    <div class="restaurant-header">
+        <h1 class="restaurant-name">Sathya Unavagam</h1>
+    </div>
+
+    <h2>Rate Your Food Experience</h2>
+    <p>We’d love to hear your thoughts! Please share your feedback below.</p>
+
+    <form id="feedbackForm">
+        <label for="name">Your Name:</label>
+        <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+        <label for="rating">Rating:</label>
+        <select id="rating" name="rating" required>
+            <option value="">Select</option>
+            <option value="5">Excellent</option>
+            <option value="4">Good</option>
+            <option value="3">Average</option>
+            <option value="2">Poor</option>
+            <option value="1">Terrible</option>
+        </select>
+
+        <label for="comments">Comments:</label>
+        <textarea id="comments" name="comments" placeholder="Write your feedback here..." rows="4" required></textarea>
+
+        <button type="submit">Submit Feedback</button>
+    </form>
+
+    <p id="thankyouMessage"></p>
+
+    <h3>All Feedbacks</h3>
+    <ul id="feedbackList"></ul>
+
+    <!-- Clear button -->
+    <button id="clearFeedback">
+        Clear All Feedbacks
+    </button>
+</div>
+
+<script>
+function displayFeedbacks() {
+    let feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+    let list = document.getElementById('feedbackList');
+    list.innerHTML = '';
+    feedbacks.forEach(f => {
+        let li = document.createElement('li');
+        li.innerText = `${f.name} rated ${f.rating}/5: ${f.comments}`;
+        list.appendChild(li);
+    });
+}
+displayFeedbacks();
+
+document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let name = document.getElementById('name').value;
+    let rating = document.getElementById('rating').value;
+    let comments = document.getElementById('comments').value;
+    let feedback = { name, rating, comments };
+
+    let feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+    feedbacks.push(feedback);
+    localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+
+    document.getElementById('thankyouMessage').innerText =
+        `Thank you ${name}! Your feedback has been received.`;
+
+    document.getElementById('feedbackForm').reset();
+    displayFeedbacks();
+    console.log("All feedbacks:", feedbacks);
+});
+
+// Clear button with password protection
+document.getElementById('clearFeedback').addEventListener('click', function() {
+    let password = prompt("Enter admin password to clear feedbacks:");
+    let adminPassword = "sang03"; // <-- Your secret password
+    if(password === adminPassword) {
+        localStorage.removeItem('feedbacks');
+        displayFeedbacks();
+        document.getElementById('thankyouMessage').innerText = "All feedbacks have been deleted!";
+        alert("All feedbacks cleared successfully!");
+    } else {
+        alert("Incorrect password! You cannot delete feedback.");
+    }
+});
+</script>
+
+</body>
+</html>
